@@ -92,7 +92,7 @@ publishMods {
     modrinth("modrinth-bukkit") {
         from mrOptions
         file = project(":bukkit").tasks.named("shadowJar").get().archiveFile
-        modLoaders = ["spigot", "paper", "purpur"]
+        modLoaders = ["spigot", "paper", "purpur", "folia"]
     }
 
     modrinth("modrinth-bungee") {
