@@ -30,6 +30,13 @@ minecraft {
 
 sourceSets.main.resources.srcDir 'src/generated/resources'
 
+// Classes and resources must share a folder, otherwise the dev runs load them as two modules
+sourceSets.each {
+    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
+    it.output.resourcesDir = dir
+    it.java.destinationDirectory = dir
+}
+
 jarJar.register() {
     archiveClassifier = null
 }
