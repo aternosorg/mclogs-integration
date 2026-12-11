@@ -1,6 +1,5 @@
 package gs.mclo.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -33,17 +32,17 @@ public class MclogsDeleteCommand<
         var delete = LiteralArgumentBuilder.<T>literal("delete");
 
         if (buildContext.environment.hasPermissions) {
-            delete = delete.requires(source -> buildContext.mapSource(source).hasPermission(Permission.DELETE));
+            delete = delete.requires(buildContext.requirement(Permission.DELETE));
         }
 
-        var argument = RequiredArgumentBuilder.<T, String>argument(ARGUMENT_NAME, StringArgumentType.word())
-                .suggests((x, y) -> this.suggest(y))
+        var argument = RequiredArgumentBuilder.<T, String>argument(ARGUMENT_NAME, buildContext.wordArgument())
+                .suggests(buildContext.suggestions((suggestions, logDirectories) -> this.suggest(suggestions)))
                 .executes(context -> execute(context, buildContext));
 
         return builder.then(delete.then(argument));
     }
 
-    private <T> CompletableFuture<Suggestions> suggest(
+    private CompletableFuture<Suggestions> suggest(
             SuggestionsBuilder builder
     ) {
         var input = builder.getRemaining();

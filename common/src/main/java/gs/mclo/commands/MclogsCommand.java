@@ -25,7 +25,7 @@ public class MclogsCommand<
             LiteralArgumentBuilder<T> builder
     ) {
         if (buildContext.environment.hasPermissions) {
-            builder = builder.requires(source -> buildContext.mapSource(source).hasPermission(Permission.BASE));
+            builder = builder.requires(buildContext.requirement(Permission.BASE));
         }
 
         return builder.executes(context -> execute(context, buildContext));

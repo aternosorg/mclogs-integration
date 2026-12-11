@@ -1,6 +1,5 @@
 package gs.mclo.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -12,7 +11,9 @@ import gs.mclo.components.IComponent;
 import gs.mclo.components.IComponentFactory;
 import gs.mclo.components.IStyle;
 
+import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 public class MclogsShareCommand<
         ComponentType extends IComponent<ComponentType, StyleType, ClickEventType>,
@@ -36,26 +37,24 @@ public class MclogsShareCommand<
         var share = LiteralArgumentBuilder.<T>literal("share");
 
         if (buildContext.environment.hasPermissions) {
-            share = share.requires(source -> buildContext.mapSource(source).hasPermission(Permission.SHARE_SPECIFIC));
+            share = share.requires(buildContext.requirement(Permission.SHARE_SPECIFIC));
         }
 
-        var argument = RequiredArgumentBuilder.<T, String>argument(ARGUMENT_NAME, StringArgumentType.greedyString())
-                .suggests((x, y) -> this.suggest(x, y, buildContext))
+        var argument = RequiredArgumentBuilder.<T, String>argument(ARGUMENT_NAME, buildContext.greedyStringArgument())
+                .suggests(buildContext.suggestions(this::suggest))
                 .executes(context -> execute(context, buildContext));
 
         return builder.then(share.then(argument));
     }
 
-    private <T> CompletableFuture<Suggestions> suggest(
-            CommandContext<T> x,
+    private CompletableFuture<Suggestions> suggest(
             SuggestionsBuilder builder,
-            BuildContext<T, ComponentType> buildContext
+            Supplier<Collection<LogDirectory>> logDirectories
     ) {
-        var source = buildContext.mapSource(x.getSource());
         var input = builder.getRemaining();
 
         try {
-            for (LogDirectory dir : source.getLogDirectories()) {
+            for (LogDirectory dir : logDirectories.get()) {
                 for (String file : common.getApiClient().listFilesInDirectory(dir.path())) {
                     if (file.startsWith(input)) {
                         builder.suggest(file);

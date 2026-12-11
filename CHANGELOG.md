@@ -1,3 +1,8 @@
+# 3.4.0
+- Update to 26.4
+
+---
+
 # 3.3.4
 - List 26.3 support
 

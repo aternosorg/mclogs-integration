@@ -29,7 +29,7 @@ public class MclogsListCommand<
         var list = LiteralArgumentBuilder.<T>literal("list");
 
         if (buildContext.environment.hasPermissions) {
-            list = list.requires(source -> buildContext.mapSource(source).hasPermission(Permission.LIST));
+            list = list.requires(buildContext.requirement(Permission.LIST));
         }
 
         list.executes(context -> execute(context, buildContext));
