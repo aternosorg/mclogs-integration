@@ -25,7 +25,8 @@ dependencies {
 
 tasks {
     runServer {
-        minecraftVersion(minecraft_version)
+        // Override with -Ppaper_version=<version> to test older versions
+        minecraftVersion(findProperty('paper_version') ?: minecraft_version)
     }
 
     shadowJar {
