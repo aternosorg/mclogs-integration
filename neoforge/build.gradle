@@ -23,6 +23,7 @@ neoForge {
         server {
             gameDirectory = file('runs/server')
             server()
+            programArgument('--nogui')
         }
     }
     mods {
