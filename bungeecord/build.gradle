@@ -58,5 +58,6 @@ tasks.register("runBungeeCord", JavaExec) {
     }
 
     classpath = files(bungeeCordJar)
+    standardInput = System.in
     workingDir(runDir)
 }
