@@ -33,6 +33,7 @@ tasks.register('generateReleaseBody') {
 ext {
     changelog = getChangeLog()
     minecraft_version_list = minecraft_versions.split(",").toList()
+    plugin_minecraft_version_list = plugin_minecraft_versions.split(",").toList()
     velocity_version_list = velocity_versions.split(",").toList()
 }
 
@@ -91,18 +92,21 @@ publishMods {
     // Plugins:
     modrinth("modrinth-bukkit") {
         from mrOptions
+        minecraftVersions = plugin_minecraft_version_list
         file = project(":bukkit").tasks.named("shadowJar").get().archiveFile
         modLoaders = ["spigot", "paper", "purpur", "folia"]
     }
 
     modrinth("modrinth-bungee") {
         from mrOptions
+        minecraftVersions = plugin_minecraft_version_list
         file = project(":bungeecord").tasks.named("shadowJar").get().archiveFile
         modLoaders = ["bungeecord"]
     }
 
     modrinth("modrinth-velocity") {
         from mrOptions
+        minecraftVersions = plugin_minecraft_version_list
         file = project(":velocity").tasks.named("shadowJar").get().archiveFile
         modLoaders = ["velocity"]
     }
